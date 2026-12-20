@@ -1,0 +1,71 @@
+{
+  "query": "sum by(partner) (quotation_breaker_state)",
+  "start_unix": 1797799642,
+  "end_unix": 1797799668,
+  "step_seconds": 5,
+  "response": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {
+            "partner": "partner-degrading"
+          },
+          "values": [
+            [
+              1797799657,
+              "0"
+            ],
+            [
+              1797799662,
+              "0"
+            ],
+            [
+              1797799667,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "partner": "partner-flaky"
+          },
+          "values": [
+            [
+              1797799657,
+              "0"
+            ],
+            [
+              1797799662,
+              "0"
+            ],
+            [
+              1797799667,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "partner": "partner-slow"
+          },
+          "values": [
+            [
+              1797799657,
+              "0"
+            ],
+            [
+              1797799662,
+              "0"
+            ],
+            [
+              1797799667,
+              "0"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

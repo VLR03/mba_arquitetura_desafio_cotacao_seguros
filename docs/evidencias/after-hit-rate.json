@@ -1,0 +1,31 @@
+{
+  "query": "sum(quotation_cache_lookups_total{result=\"hit\"}) / sum(quotation_cache_lookups_total)",
+  "start_unix": 1797799642,
+  "end_unix": 1797799668,
+  "step_seconds": 5,
+  "response": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1797799657,
+              "0.38461538461538464"
+            ],
+            [
+              1797799662,
+              "0.38461538461538464"
+            ],
+            [
+              1797799667,
+              "0.9095238095238095"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

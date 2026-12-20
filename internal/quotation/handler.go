@@ -70,6 +70,16 @@ func (a *API) quote(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) respondPartnerFailure(w http.ResponseWriter, err error) {
+	var none *NoQuotesError
+	if errors.As(err, &none) {
+		platform.WriteJSON(w, http.StatusBadGateway, struct {
+			Error           string           `json:"error"`
+			Degraded        bool             `json:"degraded"`
+			MissingPartners []MissingPartner `json:"missing_partners"`
+			Action          string           `json:"action"`
+		}{none.Error(), true, none.Missing, "try again later"})
+		return
+	}
 	var failure *partner.Error
 	if errors.As(err, &failure) {
 		platform.WriteJSON(w, http.StatusBadGateway, platform.ErrorBody{

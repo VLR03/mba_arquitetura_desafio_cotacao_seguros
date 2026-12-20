@@ -1,0 +1,27 @@
+{
+  "query": "histogram_quantile(0.95, sum by (le) (rate(http_server_request_duration_seconds_bucket{http_request_method=\"POST\",service_name=\"quotation-api\"}[5m])))",
+  "start_unix": 1797799642,
+  "end_unix": 1797799668,
+  "step_seconds": 5,
+  "response": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1797799662,
+              "NaN"
+            ],
+            [
+              1797799667,
+              "0.02397704551433832"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

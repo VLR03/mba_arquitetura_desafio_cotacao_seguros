@@ -1,0 +1,26 @@
+Experimento suplementar, não usado na comparação de carga padrão.
+$ loadgen -baseline 0 -requests 90 -concurrency 30 -distinct 90
+2026-12-20T17:47:48-03:00
+load: 90 requests, 30 at a time...
+
+loadgen · http://localhost:8080/quotes · tenant corretora-a · 90 distinct quotes
+
+load — 90 requests, 30 in flight, 17:47:48 -03 to 17:47:55 -03
+  success        90 of 90 (100%)
+  latency        p50 1.67s   p95 3.69s   p99 3.70s   max 3.70s
+  throughput     12.9 req/s in 7.00s
+
+where to look
+  Jaeger         http://localhost:16686 · service quotation-api · operation POST /quotes
+  load window    17:47:48 -03 to 17:47:55 -03 (sort by longest first)
+  step by step   docs/roteiro-cenario-de-falha.md
+
+Aguardar cooldown de 15s, depois sondas de riscos inéditos (mesmos perfis).
+probe 0 {'time': '2026-12-20T17:48:13.550726', 'status': 200, 'sources': [('partner-degrading', 'partner'), ('partner-slow', 'partner')], 'missing': [{'partner': 'partner-flaky', 'reason': 'unavailable'}]}
+repeat 0 {'time': '2026-12-20T17:48:13.572444', 'status': 200, 'sources': [('partner-degrading', 'cache'), ('partner-slow', 'cache')], 'missing': [{'partner': 'partner-flaky', 'reason': 'circuit_open'}]}
+probe 1 {'time': '2026-12-20T17:48:31.615841', 'status': 200, 'sources': [('partner-slow', 'partner'), ('partner-degrading', 'partner'), ('partner-flaky', 'partner')], 'missing': []}
+repeat 1 {'time': '2026-12-20T17:48:31.626562', 'status': 200, 'sources': [('partner-slow', 'cache'), ('partner-degrading', 'cache'), ('partner-flaky', 'cache')], 'missing': []}
+probe 2 {'time': '2026-12-20T17:48:49.498543', 'status': 200, 'sources': [('partner-flaky', 'partner'), ('partner-degrading', 'partner'), ('partner-slow', 'partner')], 'missing': []}
+repeat 2 {'time': '2026-12-20T17:48:49.500291', 'status': 200, 'sources': [('partner-flaky', 'cache'), ('partner-degrading', 'cache'), ('partner-slow', 'cache')], 'missing': []}
+probe 3 {'time': '2026-12-20T17:49:07.441243', 'status': 200, 'sources': [('partner-slow', 'partner'), ('partner-degrading', 'partner')], 'missing': [{'partner': 'partner-flaky', 'reason': 'unavailable'}]}
+repeat 3 {'time': '2026-12-20T17:49:07.612389', 'status': 200, 'sources': [('partner-flaky', 'partner'), ('partner-slow', 'cache'), ('partner-degrading', 'cache')], 'missing': []}

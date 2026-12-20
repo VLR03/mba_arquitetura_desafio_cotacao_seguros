@@ -62,7 +62,14 @@ type partnerRequest struct {
 }
 
 type Response struct {
-	TenantID  string          `json:"tenant_id"`
-	Quotes    []partner.Quote `json:"quotes"`
-	ElapsedMs int64           `json:"elapsed_ms"`
+	TenantID        string           `json:"tenant_id"`
+	Quotes          []partner.Quote  `json:"quotes"`
+	ElapsedMs       int64            `json:"elapsed_ms"`
+	Degraded        bool             `json:"degraded"`
+	MissingPartners []MissingPartner `json:"missing_partners"`
+}
+
+type MissingPartner struct {
+	Partner string `json:"partner"`
+	Reason  string `json:"reason"`
 }

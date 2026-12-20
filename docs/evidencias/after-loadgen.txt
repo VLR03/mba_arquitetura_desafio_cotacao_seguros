@@ -1,0 +1,30 @@
+Execução local: binários do repositório e mesmos perfis do Compose. Sem Docker; endereços loopback.
+$ loadgen (sem argumentos; defaults do make reproduce)
+2026-12-20T17:47:22-03:00
+baseline: 10 requests, one at a time...
+load: 200 requests, 50 at a time...
+
+loadgen · http://localhost:8080/quotes · tenant corretora-a · 5 distinct quotes
+
+baseline — 10 requests, 1 in flight, 17:47:22 -03 to 17:47:33 -03
+  success        10 of 10 (100%)
+  latency        p50 199ms   p95 2.09s   p99 2.09s   max 2.09s
+  throughput     1.0 req/s in 10.18s
+
+load — 200 requests, 50 in flight, 17:47:33 -03 to 17:47:33 -03
+  success        200 of 200 (100%)
+  latency        p50 9ms   p95 27ms   p99 30ms   max 51ms
+  throughput     3780.3 req/s in 52ms
+
+baseline → load
+  p95 latency    2.09s → 27ms   0.0x
+  max latency    2.09s → 51ms   0.0x
+  success        100% → 100%
+  throughput     1.0 → 3780.3 req/s
+
+where to look
+  Jaeger         http://localhost:16686 · service quotation-api · operation POST /quotes
+  load window    17:47:33 -03 to 17:47:33 -03 (sort by longest first)
+  step by step   docs/roteiro-cenario-de-falha.md
+
+2026-12-20T17:47:33-03:00

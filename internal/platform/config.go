@@ -4,14 +4,73 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 type Config struct {
-	Port      string
-	Partners  []Partner
-	Tenants   []string
-	Telemetry Telemetry
+	Port       string
+	Partners   []Partner
+	Tenants    []string
+	Telemetry  Telemetry
+	Resilience Resilience
+}
+
+// Resilience holds the policy selected in docs/sad.md.
+type Resilience struct {
+	PartnerTimeout   time.Duration
+	FailureThreshold int
+	FailureWindow    time.Duration
+	OpenDuration     time.Duration
+	CacheTTL         time.Duration
+	RedisAddr        string
+	RedisTimeout     time.Duration
+}
+
+func DefaultResilience() Resilience {
+	return Resilience{
+		PartnerTimeout: 2 * time.Second, FailureThreshold: 3,
+		FailureWindow: 10 * time.Second, OpenDuration: 15 * time.Second,
+		CacheTTL: 300 * time.Second, RedisAddr: "localhost:6379",
+		RedisTimeout: 100 * time.Millisecond,
+	}
+}
+
+func parseResilience(env func(string) string) (Resilience, error) {
+	cfg := DefaultResilience()
+	cfg.RedisAddr = text(env, "REDIS_ADDR", cfg.RedisAddr)
+	ints := []struct {
+		key  string
+		unit time.Duration
+		dst  *time.Duration
+	}{
+		{"PARTNER_TIMEOUT_MS", time.Millisecond, &cfg.PartnerTimeout},
+		{"BREAKER_WINDOW_SECONDS", time.Second, &cfg.FailureWindow},
+		{"BREAKER_OPEN_SECONDS", time.Second, &cfg.OpenDuration},
+		{"CACHE_TTL_SECONDS", time.Second, &cfg.CacheTTL},
+		{"REDIS_TIMEOUT_MS", time.Millisecond, &cfg.RedisTimeout},
+	}
+	for _, item := range ints {
+		if raw := env(item.key); raw != "" {
+			n, err := strconv.ParseInt(raw, 10, 32)
+			if err != nil || n <= 0 {
+				return Resilience{}, fmt.Errorf("%s: must be a positive integer", item.key)
+			}
+			*item.dst = time.Duration(n) * item.unit
+		}
+	}
+	if raw := env("BREAKER_FAILURE_THRESHOLD"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n <= 0 {
+			return Resilience{}, fmt.Errorf("BREAKER_FAILURE_THRESHOLD: must be a positive integer")
+		}
+		cfg.FailureThreshold = n
+	}
+	if cfg.CacheTTL > 24*time.Hour {
+		return Resilience{}, fmt.Errorf("CACHE_TTL_SECONDS: cannot exceed 86400")
+	}
+	return cfg, nil
 }
 
 type Partner struct {
@@ -46,6 +105,9 @@ func LoadConfig(env func(string) string) (Config, error) {
 		return Config{}, err
 	}
 	if cfg.Telemetry, err = parseTelemetry(env); err != nil {
+		return Config{}, err
+	}
+	if cfg.Resilience, err = parseResilience(env); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil

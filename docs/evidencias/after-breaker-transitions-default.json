@@ -1,0 +1,27 @@
+{
+  "query": "sum by(partner,from,to) (quotation_breaker_transitions_total)",
+  "start_unix": 1797799642,
+  "end_unix": 1797799668,
+  "step_seconds": 5,
+  "response": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {
+            "from": "closed",
+            "partner": "partner-flaky",
+            "to": "open"
+          },
+          "values": [
+            [
+              1797799667,
+              "1"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

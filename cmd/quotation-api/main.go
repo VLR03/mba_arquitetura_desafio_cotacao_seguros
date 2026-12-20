@@ -29,8 +29,10 @@ func main() {
 		log.Fatalf("telemetry: %v", err)
 	}
 
+	cache := quotation.NewRedisCache(cfg.Resilience)
+	defer cache.Close()
 	api := quotation.NewAPI(
-		quotation.NewService(cfg.Partners, partner.NewClient()),
+		quotation.NewResilientService(cfg.Partners, partner.NewProtectedClient(cfg.Resilience, cfg.Partners), cache, cfg.Resilience.CacheTTL),
 		cfg.Tenants,
 	)
 
